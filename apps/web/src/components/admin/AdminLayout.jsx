@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Briefcase, User, Mail, Settings,
-  LogOut, Menu, X, ArrowLeft, Wind, Info, ChevronRight,
+  LogOut, Menu, X, ArrowLeft, Wind, Info, ChevronRight, ShieldCheck, MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useSiteConfig } from '@/hooks/useSiteConfig.js';
@@ -12,12 +12,14 @@ import { UpdateBanner } from '@/components/UpdateBanner.jsx';
 
 // ── JR Dancing nav ──────────────────────────────────────────────────────────
 const JR_NAV = [
-  { path: '/admin',          label: 'Dashboard',     icon: LayoutDashboard, exact: true },
-  { path: '/admin/home',     label: 'Home Page',      icon: Home },
-  { path: '/admin/services', label: 'Serviços',       icon: Briefcase },
-  { path: '/admin/sobre',    label: 'Sobre',          icon: User },
-  { path: '/admin/contato',  label: 'Contato',        icon: Mail },
-  { path: '/admin/config',   label: 'Configurações',  icon: Settings },
+  { path: '/admin',           label: 'Dashboard',      icon: LayoutDashboard, exact: true },
+  { path: '/admin/home',      label: 'Home Page',      icon: Home },
+  { path: '/admin/services',  label: 'Serviços',       icon: Briefcase },
+  { path: '/admin/sobre',     label: 'Sobre',          icon: User },
+  { path: '/admin/contato',   label: 'Contato',        icon: Mail },
+  { path: '/admin/config',    label: 'Configurações',  icon: Settings },
+  { path: '/admin/community', label: 'Comunidade',      icon: MessageSquare },
+  { path: '/admin/members',   label: 'Administradores', icon: ShieldCheck },
 ];
 
 // ── Respira Preta nav ───────────────────────────────────────────────────────

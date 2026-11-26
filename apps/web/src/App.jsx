@@ -55,6 +55,9 @@ const AdminRespiraPage = lazy(() => import('./pages/admin/AdminRespiraPage.jsx')
 const AdminRespiraHomePage = lazy(() => import('./pages/admin/AdminRespiraHomePage.jsx'));
 const AdminRespiraSobrePage = lazy(() => import('./pages/admin/AdminRespiraSobrePage.jsx'));
 const AdminRespiraConfigPage = lazy(() => import('./pages/admin/AdminRespiraConfigPage.jsx'));
+const AdminMembersPage = lazy(() => import('./pages/admin/AdminMembersPage.jsx'));
+const AdminCommunityPage = lazy(() => import('./pages/admin/AdminCommunityPage.jsx'));
+const PostDetailPage = lazy(() => import('./pages/members/PostDetailPage.jsx'));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -165,6 +168,11 @@ function App() {
                 <MainLayout><MembersProfile /></MainLayout>
               </ProtectedRoute>
             } />
+            <Route path="/members/post/:id" element={
+              <ProtectedRoute requireMember={true}>
+                <MainLayout><PostDetailPage /></MainLayout>
+              </ProtectedRoute>
+            } />
 
             {/* Legacy Protected Routes */}
             <Route path="/profile" element={<Navigate to="/members/profile" replace />} />
@@ -197,6 +205,8 @@ function App() {
               <Route path="respira-sobre" element={<AdminRespiraSobrePage />} />
               <Route path="respira" element={<AdminRespiraPage />} />
               <Route path="respira-config" element={<AdminRespiraConfigPage />} />
+              <Route path="members" element={<AdminMembersPage />} />
+              <Route path="community" element={<AdminCommunityPage />} />
             </Route>
 
             {/* Fallback */}
