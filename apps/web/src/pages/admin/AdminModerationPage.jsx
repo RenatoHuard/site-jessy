@@ -92,7 +92,7 @@ function CommentCard({ comment, postMap, adminIds, showApprove, onApprove, onDel
   );
 }
 
-export default function AdminModerationPage() {
+export default function AdminModerationPage({ project = 'jr' }) {
   const [tab, setTab] = useState('pending');
   const [pendingComments, setPendingComments] = useState([]);
   const [allComments, setAllComments] = useState([]);
@@ -105,27 +105,30 @@ export default function AdminModerationPage() {
     try {
       const [pending, all, aIds] = await Promise.all([
         fetchPendingLinkComments(),
-        fetchAllComments(100),
+        fetchAllComments(200),
         fetchAdminIds(),
       ]);
 
+      // Load post context first to filter by project
+      const allIds = [...new Set([...pending, ...all].map(c => c.post_id).filter(Boolean))];
+      const postsData = allIds.length ? await fetchPostsByIds(allIds) : [];
+      const map = Object.fromEntries(postsData.map(p => [p.id, p]));
+      setPostMap(map);
+
       setAdminIds(aIds);
 
-      // Filter pending: only non-admin authors
-      const nonAdminPending = pending.filter(c => !aIds.has(c.author_id));
-      setPendingComments(nonAdminPending);
-      setAllComments(all);
+      // Filter by project and exclude admin authors from pending
+      const nonAdminPending = pending.filter(c =>
+        !aIds.has(c.author_id) && map[c.post_id]?.project === project
+      );
+      const projectAll = all.filter(c => map[c.post_id]?.project === project);
 
-      // Load post context for all comments
-      const ids = [...new Set([...nonAdminPending, ...all].map(c => c.post_id).filter(Boolean))];
-      if (ids.length) {
-        const postsData = await fetchPostsByIds(ids);
-        setPostMap(Object.fromEntries(postsData.map(p => [p.id, p])));
-      }
+      setPendingComments(nonAdminPending);
+      setAllComments(projectAll);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [project]);
 
   useEffect(() => { loadData(); }, [loadData]);
 

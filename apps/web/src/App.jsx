@@ -58,6 +58,8 @@ const AdminRespiraConfigPage = lazy(() => import('./pages/admin/AdminRespiraConf
 const AdminMembersPage = lazy(() => import('./pages/admin/AdminMembersPage.jsx'));
 const AdminCommunityPage = lazy(() => import('./pages/admin/AdminCommunityPage.jsx'));
 const AdminModerationPage = lazy(() => import('./pages/admin/AdminModerationPage.jsx'));
+const AdminClientsPage = lazy(() => import('./pages/admin/AdminClientsPage.jsx'));
+const RpMembersDashboard = lazy(() => import('./pages/members/RpMembersDashboard.jsx'));
 const PostDetailPage = lazy(() => import('./pages/members/PostDetailPage.jsx'));
 
 const PageLoader = () => (
@@ -175,6 +177,13 @@ function App() {
               </ProtectedRoute>
             } />
 
+            {/* Respira Preta member area */}
+            <Route path="/respira-preta/membros" element={
+              <ProtectedRoute requireRpMember={true}>
+                <RpMembersDashboard />
+              </ProtectedRoute>
+            } />
+
             {/* Legacy Protected Routes */}
             <Route path="/profile" element={<Navigate to="/members/profile" replace />} />
             <Route path="/community" element={<Navigate to="/members/dashboard" replace />} />
@@ -206,9 +215,14 @@ function App() {
               <Route path="respira-sobre" element={<AdminRespiraSobrePage />} />
               <Route path="respira" element={<AdminRespiraPage />} />
               <Route path="respira-config" element={<AdminRespiraConfigPage />} />
-              <Route path="members" element={<AdminMembersPage />} />
-              <Route path="community" element={<AdminCommunityPage />} />
-              <Route path="moderation" element={<AdminModerationPage />} />
+              <Route path="members" element={<AdminMembersPage project="jr" />} />
+              <Route path="community" element={<AdminCommunityPage project="jr" />} />
+              <Route path="moderation" element={<AdminModerationPage project="jr" />} />
+              <Route path="clients" element={<AdminClientsPage />} />
+              {/* Respira Preta admin pages */}
+              <Route path="respira-community" element={<AdminCommunityPage project="rp" />} />
+              <Route path="respira-moderation" element={<AdminModerationPage project="rp" />} />
+              <Route path="respira-members" element={<AdminMembersPage project="rp" />} />
             </Route>
 
             {/* Fallback */}

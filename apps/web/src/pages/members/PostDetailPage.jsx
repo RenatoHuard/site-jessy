@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -309,6 +309,9 @@ function PostFull({ post, onReact }) {
 export default function PostDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.returnTo || '/members/dashboard';
+  const returnLabel = location.state?.returnLabel || 'Comunidade';
   const { currentUser, isAdmin } = useAuth();
 
   const [post, setPost] = useState(null);
@@ -439,9 +442,9 @@ export default function PostDetailPage() {
         {/* Nav */}
         <div className="flex items-center justify-between mb-6">
           <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
-            <Link to="/members/dashboard">
+            <Link to={returnTo}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Comunidade
+              {returnLabel}
             </Link>
           </Button>
           {isAdmin && (

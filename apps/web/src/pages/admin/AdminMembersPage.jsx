@@ -12,8 +12,7 @@ import { Helmet } from 'react-helmet';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-async function createAdminUser(nome, email, password) {
-  // Cria o usuário diretamente via API, sem sobrescrever a sessão atual
+async function createAdminUser(nome, email, password, project = 'jr') {
   const res = await window.fetch(`${SUPABASE_URL}/auth/v1/signup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
@@ -22,13 +21,16 @@ async function createAdminUser(nome, email, password) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error_description || data.msg || 'Falha ao criar administrador');
 
-  // Atualiza o perfil para role=admin usando o token do novo usuário (ou o do admin atual)
   const userId = data.user?.id || data.id;
   const newToken = data.access_token;
   const adminToken = authGetSession()?.access_token;
   const patchToken = newToken || adminToken;
 
   if (userId && patchToken) {
+    const projectFlags = project === 'rp'
+      ? { role: 'admin', nome, rp_admin: true, rp_member: true }
+      : { role: 'admin', nome, jr_admin: true, jr_member: true };
+
     await window.fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}`, {
       method: 'PATCH',
       headers: {
@@ -37,18 +39,19 @@ async function createAdminUser(nome, email, password) {
         Authorization: `Bearer ${patchToken}`,
         Prefer: 'return=representation',
       },
-      body: JSON.stringify({ role: 'admin', nome }),
+      body: JSON.stringify(projectFlags),
     });
   }
 
   return data.user || data;
 }
 
-async function fetchAdmins() {
+async function fetchAdmins(project = 'jr') {
   const session = authGetSession();
   const token = session?.access_token || SUPABASE_KEY;
+  const flag = project === 'rp' ? 'rp_admin' : 'jr_admin';
   const res = await window.fetch(
-    `${SUPABASE_URL}/rest/v1/profiles?role=eq.admin&select=id,nome,role,created_at&order=created_at.asc`,
+    `${SUPABASE_URL}/rest/v1/profiles?${flag}=eq.true&select=id,nome,role,created_at&order=created_at.asc`,
     { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }
   );
   const data = await res.json();
@@ -56,7 +59,7 @@ async function fetchAdmins() {
   return Array.isArray(data) ? data : [];
 }
 
-export default function AdminMembersPage() {
+export default function AdminMembersPage({ project = 'jr' }) {
   const { currentUser } = useAuth();
   const [admins, setAdmins] = useState([]);
   const [loadingAdmins, setLoadingAdmins] = useState(true);
@@ -66,7 +69,7 @@ export default function AdminMembersPage() {
   const load = async () => {
     setLoadingAdmins(true);
     try {
-      const data = await fetchAdmins();
+      const data = await fetchAdmins(project);
       setAdmins(Array.isArray(data) ? data : []);
     } catch (e) {
       toast.error('Erro ao carregar lista de administradores');
@@ -96,7 +99,7 @@ export default function AdminMembersPage() {
 
     setSaving(true);
     try {
-      await createAdminUser(form.nome, form.email, form.password);
+      await createAdminUser(form.nome, form.email, form.password, project);
       toast.success(`Administrador "${form.nome}" criado com sucesso`);
       setForm({ nome: '', email: '', password: '', confirm: '' });
       await load();

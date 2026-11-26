@@ -23,7 +23,7 @@ const EMPTY = {
   is_pinned: false,
 };
 
-export default function AdminCommunityPage() {
+export default function AdminCommunityPage({ project = 'jr' }) {
   const { currentUser } = useAuth();
   const [form, setForm] = useState(EMPTY);
   const [images, setImages] = useState([]); // File objects
@@ -35,7 +35,7 @@ export default function AdminCommunityPage() {
 
   const loadPosts = async () => {
     setLoadingPosts(true);
-    try { setPosts(await fetchFeed(50)); } finally { setLoadingPosts(false); }
+    try { setPosts(await fetchFeed(project, 50)); } finally { setLoadingPosts(false); }
   };
 
   useEffect(() => { loadPosts(); }, []);
@@ -75,6 +75,7 @@ export default function AdminCommunityPage() {
         is_pinned: form.is_pinned,
         author_id: currentUser?.id,
         author_name: currentUser?.nome || 'Admin',
+        project,
       });
 
       toast.success('Publicação criada!');

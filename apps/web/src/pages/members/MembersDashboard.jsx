@@ -20,7 +20,7 @@ export default function MembersDashboard() {
   const loadFeed = useCallback(async () => {
     setLoadingFeed(true);
     try {
-      const data = await fetchFeed();
+      const data = await fetchFeed('jr');
       setPosts(data);
     } finally {
       setLoadingFeed(false);

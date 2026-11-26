@@ -3,8 +3,13 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 
-const ProtectedRoute = ({ children, requireAdmin = false, requireMember = false }) => {
-  const { isAuthenticated, isRealAdmin, isMember, loading } = useAuth();
+const ProtectedRoute = ({
+  children,
+  requireAdmin = false,
+  requireMember = false,
+  requireRpMember = false,
+}) => {
+  const { isAuthenticated, isRealAdmin, isJrMember, isRpMember, isRpAdmin, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -23,7 +28,13 @@ const ProtectedRoute = ({ children, requireAdmin = false, requireMember = false 
     return <Navigate to="/" replace />;
   }
 
-  if (requireMember && !isMember && !isRealAdmin) {
+  // RP member area: requires rp_member or rp_admin
+  if (requireRpMember && !isRpMember && !isRpAdmin) {
+    return <Navigate to="/respira-preta" replace />;
+  }
+
+  // JR member area: requires jr_member or admin
+  if (requireMember && !isJrMember && !isRealAdmin) {
     return <Navigate to="/" replace />;
   }
 

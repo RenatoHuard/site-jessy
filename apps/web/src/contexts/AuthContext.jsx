@@ -66,6 +66,13 @@ export const AuthProvider = ({ children }) => {
 
   const isRealAdmin = currentUser?.role === 'admin';
 
+  // Project-specific access flags (populated after multi_project_migration.sql runs)
+  const isJrAdmin  = currentUser?.jr_admin  === true;
+  const isRpAdmin  = currentUser?.rp_admin  === true;
+  // Backward compat: role='member' treated as jr_member until migration runs
+  const isJrMember = currentUser?.jr_member === true || (!currentUser?.rp_member && currentUser?.role === 'member');
+  const isRpMember = currentUser?.rp_member === true;
+
   const setViewMode = (mode) => {
     setViewModeState(mode);
     localStorage.setItem('viewMode', mode);
@@ -81,6 +88,10 @@ export const AuthProvider = ({ children }) => {
     isRealAdmin,
     isAdmin: isRealAdmin && viewMode === 'admin',
     isMember: currentUser?.role === 'member' || (isRealAdmin && viewMode === 'client'),
+    isJrAdmin,
+    isRpAdmin,
+    isJrMember,
+    isRpMember,
     viewMode,
     setViewMode,
     loading,

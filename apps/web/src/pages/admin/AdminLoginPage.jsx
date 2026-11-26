@@ -30,7 +30,11 @@ export default function AdminLoginPage() {
       const authData = await login(email, password);
       if (authData.role === 'admin') {
         toast.success('Login administrativo realizado com sucesso!');
-        navigate('/admin');
+        // RP-only admins go straight to RP area
+        const dest = (authData.rp_admin === true && authData.jr_admin !== true)
+          ? '/admin/respira-home'
+          : '/admin';
+        navigate(dest);
       } else {
         toast.error('Acesso negado. Apenas administradores.');
         navigate('/');

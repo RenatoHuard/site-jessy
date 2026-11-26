@@ -16,13 +16,13 @@ const userId = async () => {
 
 // ── Posts ──────────────────────────────────────────────────────
 
-export const fetchFeed = async (limit = 30, offset = 0) => {
+export const fetchFeed = async (project = 'jr', limit = 30, offset = 0) => {
   const h = await headers();
   const uid = await userId();
 
   try {
     const [postsRes, reactionsRes, commentsRes] = await Promise.all([
-      fetch(`${URL}/rest/v1/community_posts?select=*&order=is_pinned.desc,created_at.desc&limit=${limit}&offset=${offset}`, { headers: h }),
+      fetch(`${URL}/rest/v1/community_posts?project=eq.${project}&select=*&order=is_pinned.desc,created_at.desc&limit=${limit}&offset=${offset}`, { headers: h }),
       fetch(`${URL}/rest/v1/community_reactions?select=post_id,author_id`, { headers: h }),
       fetch(`${URL}/rest/v1/community_comments?select=post_id,id,parent_id`, { headers: h }),
     ]);
@@ -205,7 +205,7 @@ export const fetchPostsByIds = async (ids) => {
   const h = await headers();
   try {
     const res = await fetch(
-      `${URL}/rest/v1/community_posts?id=in.(${ids.join(',')})&select=id,title,content`,
+      `${URL}/rest/v1/community_posts?id=in.(${ids.join(',')})&select=id,title,content,project`,
       { headers: h }
     );
     return res.ok ? await res.json() : [];
