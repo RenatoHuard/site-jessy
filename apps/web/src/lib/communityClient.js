@@ -154,6 +154,64 @@ export const toggleCommentReaction = async (commentId) => {
   return true;
 };
 
+// ── Admin IDs ──────────────────────────────────────────────────
+
+export const fetchAdminIds = async () => {
+  const h = await headers();
+  try {
+    const res = await fetch(`${URL}/rest/v1/profiles?role=eq.admin&select=id`, { headers: h });
+    const data = res.ok ? await res.json() : [];
+    return new Set(Array.isArray(data) ? data.map(p => p.id) : []);
+  } catch { return new Set(); }
+};
+
+// ── Moderation ─────────────────────────────────────────────────
+
+export const fetchPendingLinkComments = async () => {
+  const h = await headers();
+  try {
+    const res = await fetch(
+      `${URL}/rest/v1/community_comments?links_approved=eq.false&select=*&order=created_at.desc&limit=200`,
+      { headers: h }
+    );
+    const data = res.ok ? await res.json() : [];
+    return data.filter(c => /https?:\/\//.test(c.content || ''));
+  } catch { return []; }
+};
+
+export const fetchAllComments = async (limit = 100, offset = 0) => {
+  const h = await headers();
+  try {
+    const res = await fetch(
+      `${URL}/rest/v1/community_comments?select=*&order=created_at.desc&limit=${limit}&offset=${offset}`,
+      { headers: h }
+    );
+    return res.ok ? await res.json() : [];
+  } catch { return []; }
+};
+
+export const approveCommentLinks = async (commentId) => {
+  const h = await headers();
+  const res = await fetch(`${URL}/rest/v1/community_comments?id=eq.${commentId}`, {
+    method: 'PATCH',
+    headers: { ...h, Prefer: 'return=representation' },
+    body: JSON.stringify({ links_approved: true }),
+  });
+  if (!res.ok) throw new Error('Erro ao aprovar links');
+};
+
+export const fetchPostsByIds = async (ids) => {
+  if (!ids.length) return [];
+  const h = await headers();
+  try {
+    const res = await fetch(
+      `${URL}/rest/v1/community_posts?id=in.(${ids.join(',')})&select=id,title,content`,
+      { headers: h }
+    );
+    return res.ok ? await res.json() : [];
+  } catch { return []; }
+};
+
 // ── Storage ────────────────────────────────────────────────────
 
 export const uploadCommunityImage = async (file) => {

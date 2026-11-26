@@ -13,8 +13,9 @@ import { Helmet } from 'react-helmet';
 import {
   fetchPost, fetchComments, createComment, deleteComment,
   togglePostReaction, toggleCommentReaction, uploadCommunityImage, deletePost,
+  fetchAdminIds,
 } from '@/lib/communityClient.js';
-import { getYouTubeId, formatRelativeTime, getInitials } from '@/components/community/PostCard.jsx';
+import { getYouTubeId, formatRelativeTime, getInitials, RichText } from '@/components/community/PostCard.jsx';
 
 // ── Comment Form ────────────────────────────────────────────────
 function CommentForm({ onSubmit, currentUser, placeholder = 'Escreva um comentário...', autoFocus }) {
@@ -109,8 +110,9 @@ function CommentForm({ onSubmit, currentUser, placeholder = 'Escreva um comentá
 }
 
 // ── Comment Item ────────────────────────────────────────────────
-function CommentItem({ comment, currentUser, isAdmin, onReact, onDelete, onReply, depth = 0 }) {
+function CommentItem({ comment, currentUser, isAdmin, adminIds, onReact, onDelete, onReply, depth = 0 }) {
   const [showReplyForm, setShowReplyForm] = useState(false);
+  const linksActive = adminIds.has(comment.author_id) || comment.links_approved;
 
   const handleReply = async (text, imageUrl) => {
     await onReply(comment.id, text, imageUrl);
@@ -133,7 +135,11 @@ function CommentItem({ comment, currentUser, isAdmin, onReact, onDelete, onReply
               <span className="text-xs font-semibold">{comment.author_name}</span>
               <span className="text-[10px] text-muted-foreground">{formatRelativeTime(comment.created_at)}</span>
             </div>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{comment.content}</p>
+            <RichText
+              text={comment.content}
+              linksActive={linksActive}
+              className="text-sm leading-relaxed whitespace-pre-wrap break-words"
+            />
             {comment.image_url && (
               <img
                 src={comment.image_url}
@@ -194,6 +200,7 @@ function CommentItem({ comment, currentUser, isAdmin, onReact, onDelete, onReply
               comment={reply}
               currentUser={currentUser}
               isAdmin={isAdmin}
+              adminIds={adminIds}
               onReact={onReact}
               onDelete={onDelete}
               onReply={onReply}
@@ -232,7 +239,11 @@ function PostFull({ post, onReact }) {
       {post.title && <h1 className="text-lg font-bold leading-snug">{post.title}</h1>}
 
       {post.content && (
-        <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">{post.content}</p>
+        <RichText
+          text={post.content}
+          linksActive={true}
+          className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90"
+        />
       )}
 
       {images.length > 0 && (
@@ -302,6 +313,7 @@ export default function PostDetailPage() {
 
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState([]);
+  const [adminIds, setAdminIds] = useState(new Set());
   const [loadingPost, setLoadingPost] = useState(true);
   const [loadingComments, setLoadingComments] = useState(true);
 
@@ -319,7 +331,11 @@ export default function PostDetailPage() {
     setLoadingComments(false);
   }, [id]);
 
-  useEffect(() => { loadPost(); loadComments(); }, [loadPost, loadComments]);
+  useEffect(() => {
+    loadPost();
+    loadComments();
+    fetchAdminIds().then(setAdminIds);
+  }, [loadPost, loadComments]);
 
   // Build 2-level comment tree
   const commentTree = (() => {
@@ -466,6 +482,7 @@ export default function PostDetailPage() {
                   comment={comment}
                   currentUser={currentUser}
                   isAdmin={isAdmin}
+                  adminIds={adminIds}
                   onReact={handleCommentReact}
                   onDelete={handleDeleteComment}
                   onReply={handleReply}

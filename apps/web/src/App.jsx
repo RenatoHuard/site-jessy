@@ -57,6 +57,7 @@ const AdminRespiraSobrePage = lazy(() => import('./pages/admin/AdminRespiraSobre
 const AdminRespiraConfigPage = lazy(() => import('./pages/admin/AdminRespiraConfigPage.jsx'));
 const AdminMembersPage = lazy(() => import('./pages/admin/AdminMembersPage.jsx'));
 const AdminCommunityPage = lazy(() => import('./pages/admin/AdminCommunityPage.jsx'));
+const AdminModerationPage = lazy(() => import('./pages/admin/AdminModerationPage.jsx'));
 const PostDetailPage = lazy(() => import('./pages/members/PostDetailPage.jsx'));
 
 const PageLoader = () => (
@@ -207,6 +208,7 @@ function App() {
               <Route path="respira-config" element={<AdminRespiraConfigPage />} />
               <Route path="members" element={<AdminMembersPage />} />
               <Route path="community" element={<AdminCommunityPage />} />
+              <Route path="moderation" element={<AdminModerationPage />} />
             </Route>
 
             {/* Fallback */}

@@ -3,6 +3,46 @@ import { Link } from 'react-router-dom';
 import { Heart, MessageCircle, Pin, ExternalLink } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
+// Detecta URLs no texto e renderiza como links ativos ou inativos
+export function RichText({ text, linksActive = true, className = '' }) {
+  if (!text) return null;
+  const parts = text.split(/(https?:\/\/[^\s<>"{}|\\^`[\]]+)/);
+  const hasInactive = !linksActive && parts.some(p => /^https?:\/\//.test(p));
+  return (
+    <div>
+      <div className={className}>
+        {parts.map((part, i) => {
+          if (!/^https?:\/\//.test(part)) return part;
+          return linksActive ? (
+            <a
+              key={i}
+              href={part}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2 hover:opacity-75 break-all transition-opacity"
+            >
+              {part}
+            </a>
+          ) : (
+            <span
+              key={i}
+              className="text-muted-foreground/50 underline underline-offset-2 decoration-dashed cursor-not-allowed break-all"
+              title="Link aguardando revisão do moderador"
+            >
+              {part}
+            </span>
+          );
+        })}
+      </div>
+      {hasInactive && (
+        <p className="mt-1.5 text-[10px] text-amber-600/80 flex items-center gap-1">
+          🔒 Link aguardando revisão de um moderador.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function getYouTubeId(url) {
   if (!url) return null;
   const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([\w-]{11})/);
@@ -70,9 +110,11 @@ export default function PostCard({ post, onReact }) {
       <div className="px-4 pb-3 space-y-2.5">
         {post.title && <p className="font-semibold text-sm leading-snug">{post.title}</p>}
         {post.content && (
-          <p className="text-sm text-foreground/85 leading-relaxed line-clamp-4 whitespace-pre-wrap">
-            {post.content}
-          </p>
+          <RichText
+            text={post.content}
+            linksActive={true}
+            className="text-sm text-foreground/85 leading-relaxed line-clamp-4 whitespace-pre-wrap"
+          />
         )}
         {images.length > 0 && <ImageGrid urls={images} />}
         {youtubeId && (

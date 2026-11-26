@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Briefcase, User, Mail, Settings,
-  LogOut, Menu, X, ArrowLeft, Wind, Info, ChevronRight, ShieldCheck, MessageSquare,
+  LogOut, Menu, X, ArrowLeft, Wind, Info, ChevronRight, ShieldCheck, MessageSquare, Flag,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useSiteConfig } from '@/hooks/useSiteConfig.js';
@@ -18,8 +18,9 @@ const JR_NAV = [
   { path: '/admin/sobre',     label: 'Sobre',          icon: User },
   { path: '/admin/contato',   label: 'Contato',        icon: Mail },
   { path: '/admin/config',    label: 'Configurações',  icon: Settings },
-  { path: '/admin/community', label: 'Comunidade',      icon: MessageSquare },
-  { path: '/admin/members',   label: 'Administradores', icon: ShieldCheck },
+  { path: '/admin/community',   label: 'Comunidade',      icon: MessageSquare },
+  { path: '/admin/moderation', label: 'Moderação',       icon: Flag },
+  { path: '/admin/members',    label: 'Administradores', icon: ShieldCheck },
 ];
 
 // ── Respira Preta nav ───────────────────────────────────────────────────────
