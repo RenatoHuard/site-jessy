@@ -26,6 +26,7 @@ const emptyEvent = {
   description: '',
   image_url: '',
   spotify_link: '',
+  spotify_link_2: '',
   registration_link: '',
   max_spots: '',
   is_published: false,
@@ -389,9 +390,10 @@ export default function AdminRespiraPage() {
             </div>
             <div><FieldLabel>Link de inscrição</FieldLabel><Input value={form.registration_link} onChange={field('registration_link')} placeholder="https://..." /></div>
             <div className="grid grid-cols-2 gap-4">
-              <div><FieldLabel>Link da playlist (Spotify)</FieldLabel><Input value={form.spotify_link} onChange={field('spotify_link')} placeholder="https://open.spotify.com/..." /></div>
+              <div><FieldLabel>Playlist 1 (Spotify)</FieldLabel><Input value={form.spotify_link} onChange={field('spotify_link')} placeholder="https://open.spotify.com/playlist/..." /></div>
               <div><FieldLabel>Vagas disponíveis</FieldLabel><Input type="number" value={form.max_spots} onChange={field('max_spots')} placeholder="Ex: 30" /></div>
             </div>
+            <div><FieldLabel>Playlist 2 (Spotify)</FieldLabel><Input value={form.spotify_link_2} onChange={field('spotify_link_2')} placeholder="https://open.spotify.com/playlist/..." /></div>
           </div>
 
           <div className="flex justify-end pb-8">

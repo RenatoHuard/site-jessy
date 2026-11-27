@@ -64,3 +64,7 @@ CREATE POLICY "admin_can_update_profiles" ON public.profiles
       WHERE p.id = auth.uid() AND p.role = 'admin'
     )
   );
+
+-- Add second Spotify playlist link to events
+ALTER TABLE public.respira_events
+  ADD COLUMN IF NOT EXISTS spotify_link_2 text;

@@ -10,6 +10,49 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+function getSpotifyEmbed(url) {
+  if (!url) return null;
+  const m = url.match(/spotify\.com\/(playlist|track|album|artist)\/([A-Za-z0-9]+)/);
+  if (!m) return null;
+  return `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`;
+}
+
+function SpotifyPlayer({ url, label }) {
+  const embedUrl = getSpotifyEmbed(url);
+  return (
+    <div>
+      {label && (
+        <p className="text-xs uppercase tracking-widest text-[#DEB896]/40 mb-3">{label}</p>
+      )}
+      {embedUrl ? (
+        <iframe
+          style={{ borderRadius: '12px' }}
+          src={embedUrl}
+          width="100%"
+          height="352"
+          frameBorder="0"
+          allowFullScreen
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          title={label || 'Playlist Spotify'}
+        />
+      ) : (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-3 px-6 py-3 rounded-xl border border-[#5C2D1E] bg-[#3D1F14] hover:border-[#C4634A]/50 transition-colors group"
+        >
+          <Music className="w-5 h-5 text-[#C4634A]" />
+          <span className="text-[#DEB896]/75 group-hover:text-[#E8B89A] text-sm transition-colors">
+            Ouvir no Spotify
+          </span>
+        </a>
+      )}
+    </div>
+  );
+}
+
 export default function RespiraEventoDetailPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
@@ -216,25 +259,23 @@ export default function RespiraEventoDetailPage() {
           )}
 
           {/* Spotify */}
-          {event.spotify_link && (
+          {(event.spotify_link || event.spotify_link_2) && (
             <motion.section
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
+              className="space-y-6"
             >
-              <h2 className="display-font text-3xl italic text-[#E8B89A] mb-5">Playlist do encontro</h2>
-              <a
-                href={event.spotify_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-6 py-3 rounded-xl border border-[#5C2D1E] bg-[#3D1F14] hover:border-[#C4634A]/50 transition-colors group"
-              >
-                <Music className="w-5 h-5 text-[#C4634A]" />
-                <span className="text-[#DEB896]/75 group-hover:text-[#E8B89A] text-sm transition-colors">
-                  Ouvir no Spotify
-                </span>
-              </a>
+              <h2 className="display-font text-3xl italic text-[#E8B89A]">
+                {event.spotify_link && event.spotify_link_2 ? 'Playlists do encontro' : 'Playlist do encontro'}
+              </h2>
+              {event.spotify_link && (
+                <SpotifyPlayer url={event.spotify_link} label={event.spotify_link_2 ? 'Playlist 1' : null} />
+              )}
+              {event.spotify_link_2 && (
+                <SpotifyPlayer url={event.spotify_link_2} label="Playlist 2" />
+              )}
             </motion.section>
           )}
 
